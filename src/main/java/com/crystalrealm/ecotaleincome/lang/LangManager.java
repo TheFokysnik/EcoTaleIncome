@@ -88,6 +88,9 @@ public class LangManager {
             }
         }
 
+        // Экспорт стандартных lang-файлов в папку данных
+        exportDefaultLangs();
+
         // Загрузить пользовательские переопределения из папки данных
         loadCustomOverrides();
 
@@ -119,6 +122,34 @@ public class LangManager {
         } catch (Exception e) {
             LOGGER.error("Failed to load language file: " + resourcePath, e);
             return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * Экспортирует стандартные lang-файлы из JAR в папку lang/ (только если файл ещё не существует).
+     * Это позволяет серверным администраторам кастомизировать переводы без пересборки мода.
+     */
+    private void exportDefaultLangs() {
+        Path langDir = dataDirectory.resolve("lang");
+        try {
+            Files.createDirectories(langDir);
+        } catch (IOException e) {
+            LOGGER.error("Failed to create lang directory: {}", e.getMessage());
+            return;
+        }
+
+        for (String lang : SUPPORTED_LANGS) {
+            Path target = langDir.resolve(lang + ".json");
+            if (Files.exists(target)) continue;
+
+            String resourcePath = "lang/" + lang + ".json";
+            try (InputStream is = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
+                if (is == null) continue;
+                Files.copy(is, target);
+                LOGGER.info("Exported default lang file: {}", target.getFileName());
+            } catch (IOException e) {
+                LOGGER.error("Failed to export lang file '{}': {}", lang, e.getMessage());
+            }
         }
     }
 

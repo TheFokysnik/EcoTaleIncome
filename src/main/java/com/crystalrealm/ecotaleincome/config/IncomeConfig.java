@@ -41,6 +41,7 @@ public class IncomeConfig {
     /** Общие настройки плагина. */
     public static class GeneralSection {
         private boolean DebugMode = false;
+        private boolean SuppressInfoLogs = false;
         private String Language = "ru";
         private String EconomyProvider = "ecotale";
         private String LevelProvider = "rpgleveling";
@@ -54,6 +55,7 @@ public class IncomeConfig {
 
         public boolean isDebugMode() { return DebugMode; }
         public void setDebugMode(boolean debug) { this.DebugMode = debug; }
+        public boolean isSuppressInfoLogs() { return SuppressInfoLogs; }
         public String getLanguage() { return Language; }
         public void setLanguage(String lang) { this.Language = lang; }
         public String getEconomyProvider() { return EconomyProvider; }

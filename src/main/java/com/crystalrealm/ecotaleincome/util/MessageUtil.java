@@ -271,7 +271,7 @@ public final class MessageUtil {
         Player player = PLAYER_CACHE.get(playerUuid);
         if (player != null) {
             try {
-                player.sendActionBar(plainText);
+                player.getClass().getMethod("sendActionBar", String.class).invoke(player, plainText);
                 LOGGER.debug("Fallback ActionBar sent to {}: {}", playerUuid, plainText);
                 return true;
             } catch (Exception e) {
@@ -289,7 +289,7 @@ public final class MessageUtil {
         // Last resort: plain sendMessage
         if (player != null) {
             try {
-                player.sendMessage(plainText);
+                player.getPlayerRef().sendMessage(com.hypixel.hytale.server.core.Message.raw(plainText));
                 return true;
             } catch (Exception ignored) {}
         }
@@ -355,7 +355,7 @@ public final class MessageUtil {
         if (player != null) {
             try {
                 String plain = "+" + formatCoins(totalAmount) + " | " + sourceList;
-                player.sendActionBar(plain);
+                player.getClass().getMethod("sendActionBar", String.class).invoke(player, plain);
                 return true;
             } catch (Exception ignored) {}
         }
@@ -385,7 +385,7 @@ public final class MessageUtil {
             if (player != null) {
                 String plain = MiniMessageParser.stripTags(miniMessageText);
                 try {
-                    player.sendActionBar(plain);
+                    player.getClass().getMethod("sendActionBar", String.class).invoke(player, plain);
                     return true;
                 } catch (Exception e) {
                     LOGGER.debug("sendActionBar failed for {}: {}", playerUuid, e.getMessage());
@@ -399,7 +399,7 @@ public final class MessageUtil {
 
             if (player != null) {
                 String plain = MiniMessageParser.stripTags(miniMessageText);
-                player.sendMessage(plain);
+                player.getPlayerRef().sendMessage(com.hypixel.hytale.server.core.Message.raw(plain));
                 return true;
             }
 

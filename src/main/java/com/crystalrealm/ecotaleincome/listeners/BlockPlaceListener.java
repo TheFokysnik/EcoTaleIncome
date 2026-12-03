@@ -2,6 +2,7 @@ package com.crystalrealm.ecotaleincome.listeners;
 
 import com.crystalrealm.ecotaleincome.EcoTaleIncomePlugin;
 import com.crystalrealm.ecotaleincome.protection.PlacedBlockTracker;
+import com.crystalrealm.ecotaleincome.util.EventTargetBlockResolver;
 
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
@@ -9,7 +10,7 @@ import com.hypixel.hytale.component.ComponentRegistryProxy;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
-import com.hypixel.hytale.math.vector.Vector3i;
+import org.joml.Vector3i;
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -73,8 +74,9 @@ public class BlockPlaceListener {
                 PlayerRef playerRef = chunk.getComponent(index, PlayerRef.getComponentType());
                 if (playerRef == null) return;
 
-                Vector3i pos = event.getTargetBlock();
-                placedBlockTracker.recordPlacement(pos.getX(), pos.getY(), pos.getZ());
+                Vector3i pos = EventTargetBlockResolver.resolve(event);
+                if (pos == null) return;
+                placedBlockTracker.recordPlacement(pos.x(), pos.y(), pos.z());
             } catch (Throwable e) {
                 LOGGER.error("Error tracking block placement.", e);
             }

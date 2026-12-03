@@ -9,6 +9,7 @@ import com.crystalrealm.ecotaleincome.protection.PlacedBlockTracker;
 import com.crystalrealm.ecotaleincome.reward.MultiplierResolver;
 import com.crystalrealm.ecotaleincome.reward.RewardCalculator;
 import com.crystalrealm.ecotaleincome.reward.RewardResult;
+import com.crystalrealm.ecotaleincome.util.EventTargetBlockResolver;
 import com.crystalrealm.ecotaleincome.util.MessageUtil;
 
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -17,7 +18,7 @@ import com.hypixel.hytale.component.ComponentRegistryProxy;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
-import com.hypixel.hytale.math.vector.Vector3i;
+import org.joml.Vector3i;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -152,10 +153,11 @@ public class MiningListener {
                 }
 
                 // ── Guard: same-block cooldown (anti-rapid-break) ──
-                Vector3i pos = event.getTargetBlock();
-                int blockX = pos.getX();
-                int blockY = pos.getY();
-                int blockZ = pos.getZ();
+                Vector3i pos = EventTargetBlockResolver.resolve(event);
+                if (pos == null) return;
+                int blockX = pos.x();
+                int blockY = pos.y();
+                int blockZ = pos.z();
                 if (!cooldownTracker.canReceiveBlockReward(playerUuid, blockX, blockY, blockZ)) {
                     return;
                 }

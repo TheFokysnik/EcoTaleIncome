@@ -133,34 +133,11 @@ public class MultiplierResolver {
     // ── Wildcard permission helpers ─────────────────────────────
 
     private static boolean hasPermWithWildcardPlayer(Player player, String perm) {
-        if (player.hasPermission(perm)) return true;
-        String[] parts = perm.split("\\.");
-        for (int i = parts.length - 1; i >= 1; i--) {
-            StringBuilder sb = new StringBuilder();
-            for (int j = 0; j < i; j++) {
-                if (j > 0) sb.append('.');
-                sb.append(parts[j]);
-            }
-            sb.append(".*");
-            if (player.hasPermission(sb.toString())) return true;
-        }
-        if (player.hasPermission("*")) return true;
         return PermissionHelper.getInstance().hasPermission(player.getUuid(), perm);
     }
 
     private static boolean hasPermWithWildcardChecker(PermissionChecker checker, String perm) {
-        if (checker.hasPermission(perm)) return true;
-        String[] parts = perm.split("\\.");
-        for (int i = parts.length - 1; i >= 1; i--) {
-            StringBuilder sb = new StringBuilder();
-            for (int j = 0; j < i; j++) {
-                if (j > 0) sb.append('.');
-                sb.append(parts[j]);
-            }
-            sb.append(".*");
-            if (checker.hasPermission(sb.toString())) return true;
-        }
-        return checker.hasPermission("*");
+        return checker.hasPermission(perm);
     }
 
     /**

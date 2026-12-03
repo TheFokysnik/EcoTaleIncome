@@ -47,7 +47,7 @@ import java.util.concurrent.TimeUnit;
  * </pre>
  *
  * @author CrystalRealm
- * @version 1.3.0
+ * @version 1.3.7
  */
 public class EcoTaleIncomePlugin extends JavaPlugin {
 
@@ -95,6 +95,9 @@ public class EcoTaleIncomePlugin extends JavaPlugin {
     protected void setup() {
         LOGGER.info("EcoTaleIncome v{} — Setting up...", getVersion());
 
+        // 0. Metrics
+        new com.crystalrealm.ecotaleincome.metrics.HStats("cf38388c-58e5-46ae-9bcd-19fee64e8947", getVersion());
+
         // 1. Загрузка конфигурации
         configManager = new ConfigManager(getDataDirectory());
         configManager.loadOrCreate();
@@ -104,6 +107,7 @@ public class EcoTaleIncomePlugin extends JavaPlugin {
         PermissionHelper.getInstance().init(getDataDirectory());
 
         IncomeConfig config = configManager.getConfig();
+        PluginLogger.setSuppressInfoLogs(config.getGeneral().isSuppressInfoLogs());
 
         // 1b. Локализация (RU/EN)
         langManager = new LangManager(getDataDirectory());
@@ -122,7 +126,7 @@ public class EcoTaleIncomePlugin extends JavaPlugin {
         rewardCalculator = new RewardCalculator(config, multiplierResolver);
 
         // 5. Регистрация команд
-        getCommandRegistry().registerCommand(new IncomeCommandCollection(this));
+        registerCmd(new IncomeCommandCollection(this));
 
         LOGGER.info("Setup phase complete.");
     }
@@ -342,7 +346,7 @@ public class EcoTaleIncomePlugin extends JavaPlugin {
 
     @Nonnull
     public String getVersion() {
-        return "1.3.0";
+        return getManifest().getVersion().toString();
     }
 
     @Nonnull
@@ -395,4 +399,17 @@ public class EcoTaleIncomePlugin extends JavaPlugin {
     public RewardAggregator getRewardAggregator() {
         return rewardAggregator;
     }
+
+    // ══════════════════════════════════════════════════════════════
+    //  Command registration
+    // ══════════════════════════════════════════════════════════════
+
+    /** Commands disable generated gates in their constructors, before parent attachment.
+     * Documented permissions are checked by the command handlers through PermissionResolver.
+     */
+    private void registerCmd(com.hypixel.hytale.server.core.command.system.AbstractCommand cmd) {
+        getCommandRegistry().registerCommand(cmd);
+    }
+
+
 }

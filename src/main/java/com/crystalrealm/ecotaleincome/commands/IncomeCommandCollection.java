@@ -35,9 +35,9 @@ import java.util.concurrent.CompletableFuture;
  *   <li>{@code /income help} — Help</li>
  * </ul>
  */
-public class IncomeCommandCollection extends AbstractCommandCollection {
+public class IncomeCommandCollection extends com.crystalrealm.compat.PluginCommandCollection {
 
-    private static final PluginLogger LOGGER = PluginLogger.forEnclosingClass();
+    private static final PluginLogger PLOG = PluginLogger.forEnclosingClass();
 
     private final EcoTaleIncomePlugin plugin;
 
@@ -73,7 +73,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
 
     // ── /income status (default — shows balance, multiplier, rewards) ──
 
-    private class StatusSubCommand extends AbstractAsyncCommand {
+    private class StatusSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         StatusSubCommand() { super("status", "Shows current income status"); }
 
         @Override
@@ -115,7 +115,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
 
     // ── /income info ────────────────────────────────────────────
 
-    private class InfoSubCommand extends AbstractAsyncCommand {
+    private class InfoSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         InfoSubCommand() { super("info", "Plugin info and modules"); }
 
         @Override
@@ -163,7 +163,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
 
     // ── /income stats [player] ──────────────────────────────────
 
-    private class StatsSubCommand extends AbstractAsyncCommand {
+    private class StatsSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         StatsSubCommand() {
             super("stats", "Reward statistics");
         }
@@ -182,7 +182,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
                     context.sendMessage(msg(L(sender, "cmd.no_permission")));
                     return CompletableFuture.completedFuture(null);
                 }
-                showStats(context, sender.getUuid(), sender.getDisplayName());
+                showStats(context, sender.getUuid(), sender.getUsername());
             } else {
                 // Other player stats
                 if (!hasPermWithWildcard(sender, "ecotaleincome.command.stats.others")) {
@@ -199,7 +199,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
 
     // ── /income reload ──────────────────────────────────────────
 
-    private class ReloadSubCommand extends AbstractAsyncCommand {
+    private class ReloadSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         ReloadSubCommand() { super("reload", "Reloads configuration"); }
 
         @Override
@@ -212,7 +212,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
                 return CompletableFuture.completedFuture(null);
             }
 
-            LOGGER.info("Config reload initiated by {}", sender.getDisplayName());
+            PLOG.info("Config reload initiated by {}", sender.getUsername());
 
             boolean success = plugin.getConfigManager().reload();
             if (success) {
@@ -221,10 +221,10 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
                 PermissionHelper.getInstance().reload();
 
                 context.sendMessage(msg(L(sender, "cmd.reload.success")));
-                LOGGER.info("Configuration reloaded by {}", sender.getDisplayName());
+                PLOG.info("Configuration reloaded by {}", sender.getUsername());
             } else {
                 context.sendMessage(msg(L(sender, "cmd.reload.fail")));
-                LOGGER.error("Failed to reload configuration (by {})", sender.getDisplayName());
+                PLOG.error("Failed to reload configuration (by {})", sender.getUsername());
             }
 
             return CompletableFuture.completedFuture(null);
@@ -233,7 +233,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
 
     // ── /income debug ───────────────────────────────────────────
 
-    private class DebugSubCommand extends AbstractAsyncCommand {
+    private class DebugSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         DebugSubCommand() { super("debug", "Toggles debug mode"); }
 
         @Override
@@ -253,7 +253,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
             String stateStr = newState ? L(sender, "cmd.debug.on") : L(sender, "cmd.debug.off");
             context.sendMessage(msg(L(sender, "cmd.debug.toggled", "state", stateStr)));
 
-            LOGGER.info("Debug mode {} by {}", newState ? "enabled" : "disabled", sender.getDisplayName());
+            PLOG.info("Debug mode {} by {}", newState ? "enabled" : "disabled", sender.getUsername());
 
             return CompletableFuture.completedFuture(null);
         }
@@ -261,7 +261,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
 
     // ── /income lang | /income langen | /income langru ──────────
 
-    private class LangSubCommand extends AbstractAsyncCommand {
+    private class LangSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         LangSubCommand() { super("lang", "Show language usage"); }
 
         @Override
@@ -273,7 +273,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
         }
     }
 
-    private class LangSwitchSubCommand extends AbstractAsyncCommand {
+    private class LangSwitchSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         private final String langCode;
 
         LangSwitchSubCommand(String name, String langCode, String description) {
@@ -296,7 +296,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
 
     // ── /income help ────────────────────────────────────────────
 
-    private class HelpSubCommand extends AbstractAsyncCommand {
+    private class HelpSubCommand extends com.crystalrealm.compat.PluginAsyncCommand {
         HelpSubCommand() { super("help", "Help"); }
 
         @Override
@@ -369,7 +369,7 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
             }
             return args.isEmpty() ? null : args.get(args.size() - 1);
         } catch (Exception e) {
-            LOGGER.debug("Failed to parse trailing arg: {}", e.getMessage());
+            PLOG.debug("Failed to parse trailing arg: {}", e.getMessage());
         }
         return null;
     }
@@ -418,18 +418,6 @@ public class IncomeCommandCollection extends AbstractCommandCollection {
     // ── Wildcard permission helper ──────────────────────────────
 
     private static boolean hasPermWithWildcard(CommandSender sender, String perm) {
-        if (sender.hasPermission(perm)) return true;
-        String[] parts = perm.split("\\.");
-        for (int i = parts.length - 1; i >= 1; i--) {
-            StringBuilder sb = new StringBuilder();
-            for (int j = 0; j < i; j++) {
-                if (j > 0) sb.append('.');
-                sb.append(parts[j]);
-            }
-            sb.append(".*");
-            if (sender.hasPermission(sb.toString())) return true;
-        }
-        if (sender.hasPermission("*")) return true;
-        return PermissionHelper.getInstance().hasPermission(sender.getUuid(), perm);
+        return com.crystalrealm.compat.PermissionResolver.hasPermission(sender, perm);
     }
 }

@@ -9,6 +9,9 @@ import java.util.logging.Logger;
  */
 public final class PluginLogger {
 
+    // When true, suppress all INFO-level logs (reduces repetitive console spam)
+    private static volatile boolean suppressInfoLogs = false;
+
     private final Logger logger;
 
     private PluginLogger(String name) {
@@ -23,10 +26,15 @@ public final class PluginLogger {
     // ── Public API ──────────────────────────────────────────────
 
     public void info(String msg, Object... args) {
+        if (suppressInfoLogs) return;
         if (logger.isLoggable(Level.INFO)) {
             logger.info(format(msg, args));
         }
     }
+
+    /** Set whether to suppress INFO-level logs globally. */
+    public static void setSuppressInfoLogs(boolean v) { suppressInfoLogs = v; }
+    public static boolean isSuppressInfoLogs() { return suppressInfoLogs; }
 
     public void warn(String msg, Object... args) {
         if (logger.isLoggable(Level.WARNING)) {

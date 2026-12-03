@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Reads {@code permissions.json} and resolves group-based permissions manually,
- * because Hytale's native {@code hasPermission()} does NOT resolve groups.
+ * only as a legacy fallback when no live permission service is available.
  *
  * <p>Supports wildcard matching: {@code ecotaleincome.*} and {@code *}.</p>
  */
@@ -63,58 +63,11 @@ public final class PermissionHelper {
         }
     }
 
-    // ── LuckPerms API (reflection) ─────────────────────────
-
-    private Object luckPermsUserManager;
-    private boolean luckPermsAvailable = false;
-    private boolean luckPermsChecked = false;
-
-    private void initLuckPerms() {
-        if (luckPermsChecked) return;
-        luckPermsChecked = true;
-        try {
-            Class<?> providerClass = Class.forName("net.luckperms.api.LuckPermsProvider");
-            Object api = providerClass.getMethod("get").invoke(null);
-            luckPermsUserManager = api.getClass().getMethod("getUserManager").invoke(api);
-            luckPermsAvailable = true;
-            LOGGER.info("LuckPerms API detected — using it for permission resolution");
-        } catch (ClassNotFoundException e) {
-            LOGGER.info("LuckPerms not found — using permissions.json only");
-        } catch (Exception e) {
-            LOGGER.warn("LuckPerms API init failed: {} — using permissions.json", e.getMessage());
-        }
-    }
-
-    @Nullable
-    private Boolean checkLuckPerms(@Nonnull UUID uuid, @Nonnull String permission) {
-        initLuckPerms();
-        if (!luckPermsAvailable || luckPermsUserManager == null) return null;
-        try {
-            Object user = luckPermsUserManager.getClass()
-                    .getMethod("getUser", UUID.class).invoke(luckPermsUserManager, uuid);
-            if (user == null) {
-                Object future = luckPermsUserManager.getClass()
-                        .getMethod("loadUser", UUID.class).invoke(luckPermsUserManager, uuid);
-                user = future.getClass().getMethod("join").invoke(future);
-            }
-            if (user == null) return null;
-            Object cachedData = user.getClass().getMethod("getCachedData").invoke(user);
-            Object permData = cachedData.getClass().getMethod("getPermissionData").invoke(cachedData);
-            Object triState = permData.getClass().getMethod("checkPermission", String.class)
-                    .invoke(permData, permission);
-            return (Boolean) triState.getClass().getMethod("asBoolean").invoke(triState);
-        } catch (Exception e) {
-            LOGGER.debug("LuckPerms check failed for {}: {}", uuid, e.getMessage());
-            return null;
-        }
-    }
-
     public boolean hasPermission(@Nonnull UUID uuid, @Nonnull String permission) {
-        // 1. Try LuckPerms API first
-        Boolean lpResult = checkLuckPerms(uuid, permission);
-        if (lpResult != null) return lpResult;
+        Boolean decision = com.crystalrealm.compat.PermissionResolver.check(uuid, permission);
+        if (decision != null) return decision;
 
-        // 2. Fallback: permissions.json
+        // Legacy JSON fallback is used only when no live permission service exists.
         String uuidStr = uuid.toString();
         List<String> groups = userGroups.get(uuidStr);
         if (groups == null || groups.isEmpty()) {

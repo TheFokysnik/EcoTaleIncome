@@ -21,7 +21,7 @@ public class EcotaleProvider implements EconomyProvider {
         try {
             Class.forName("com.ecotale.api.EcotaleAPI");
             found = true;
-        } catch (ClassNotFoundException e) {
+        } catch (ClassNotFoundException | LinkageError e) {
             found = false;
         }
         this.available = found;
@@ -43,7 +43,7 @@ public class EcotaleProvider implements EconomyProvider {
         if (!available || amount <= 0) return false;
         try {
             return EcotaleAPI.deposit(playerUuid, amount, reason);
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
             LOGGER.warn("Ecotale deposit failed for {} ({}): {}", playerUuid, amount, e.getMessage());
             return false;
         }
@@ -54,7 +54,7 @@ public class EcotaleProvider implements EconomyProvider {
         if (!available) return -1;
         try {
             return EcotaleAPI.getBalance(playerUuid);
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
             LOGGER.warn("Ecotale getBalance failed for {}: {}", playerUuid, e.getMessage());
             return -1;
         }

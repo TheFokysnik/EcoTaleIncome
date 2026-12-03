@@ -170,7 +170,7 @@ public class MobDeathSystem extends DeathSystems.OnDeathSystem {
     // ══════════════════════════════════════════════════════════════
 
     @SuppressWarnings("unchecked")
-    private <C> C getComp(Object accessor, Ref<EntityStore> ref, ComponentType<EntityStore, C> type) {
+    private <C extends com.hypixel.hytale.component.Component<EntityStore>> C getComp(Object accessor, Ref<EntityStore> ref, ComponentType<EntityStore, C> type) {
         try {
             if (!methodResolved || getComponentMethod == null) {
                 getComponentMethod = findGetComponentMethod(accessor);

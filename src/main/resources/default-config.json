@@ -1,6 +1,7 @@
 {
   "General": {
     "DebugMode": false,
+    "SuppressInfoLogs": false,
     "Language": "ru",
     "_EconomyProviderOptions": "ecotale | economyapi | generic",
     "EconomyProvider": "ecotale",

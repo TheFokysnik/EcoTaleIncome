@@ -7,7 +7,7 @@
 Reward players for **mob kills**, **mining**, **woodcutting** & **farming** — with RPG level-scaling, VIP multipliers, and a pluggable economy system.
 
 ![Hytale Server Mod](https://img.shields.io/badge/Hytale-Server%20Mod-0ea5e9?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-1.3.0-10b981?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.3.12-10b981?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-17+-f97316?style=for-the-badge&logo=openjdk&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-a855f7?style=for-the-badge)
 ![Ecotale](https://img.shields.io/badge/Ecotale-1.0.7-6366f1?style=for-the-badge)
@@ -350,16 +350,13 @@ protected void start() {
 
 ## 🏗️ Building from Source
 
+Use JDK 25 and a Hytale Server 0.7.2 JAR from your installation. Place it at `libs/HytaleServer.jar` in the checkout or supply its path as shown below. On Windows, use `gradlew.bat`.
+
 ```bash
-git clone https://github.com/CrystalRealm/EcoTaleIncome.git
-cd EcoTaleIncome
-./gradlew jar
+./gradlew jar -PhytaleServerJar=/path/to/HytaleServer.jar
 ```
 
-Output: `build/libs/EcoTaleIncome-1.2.5.jar`
-
-> [!NOTE]
-> The project uses compile-only stubs for Hytale Server API, Ecotale, and RPG Leveling (located in `src/stubs/java/`). No external JAR downloads needed.
+The build writes `build/libs/EcoTaleIncome-1.3.12.jar`.
 
 ## 📁 Project Structure
 

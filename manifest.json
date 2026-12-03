@@ -1,7 +1,7 @@
 {
     "Group": "com.crystalrealm",
     "Name": "EcoTaleIncome",
-    "Version": "1.3.0",
+    "Version": "1.3.12",
     "Description": "Earn currency by killing mobs, mining ores, chopping trees, and harvesting crops. Direct deposit to Ecotale balance with RPG Leveling level-scaling support.",
     "Main": "com.crystalrealm.ecotaleincome.EcoTaleIncomePlugin",
     "Authors": [
@@ -10,12 +10,16 @@
             "Url": "https://hytale-server.pro-gamedev.ru"
         }
     ],
-    "ServerVersion": "2026.02.17-255364b8e",
-    "Dependencies": {
-        "Ecotale:Ecotale": ">=1.0.0"
-    },
+    "ServerVersion": ">=0.7.2",
+    "Dependencies": {},
     "OptionalDependencies": {
-        "Zuxaw:RPGLeveling": ">=0.2.0",
-        "LuckPerms:LuckPerms": "*"
+        "Zuxaw:RPGLeveling": "*",
+        "LuckPerms:LuckPerms": "*",
+        "Ecotale:Ecotale": "*",
+        "com.hyperperms:HyperPerms": "*",
+        "Sennecoolgames:EconomyAPI": "*",
+        "com.airijko:endlessleveling": "*",
+        "Airijko:EndlessLevelingCore": "*",
+        "Ziggfreed:MMOSkillTree": "*"
     }
 }
